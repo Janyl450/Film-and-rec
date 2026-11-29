@@ -45,12 +45,12 @@ def _year_arg(name, label, errors):
 
 
 def _ratings_for(film_ids):
-    """Взвешенные рейтинги из rating.py (ФТ-2.3). Пока файла нет, рейтинг не показывается."""
+    """Взвешенные рейтинги из rating.py (ФТ-2.3)."""
     try:
-        from rating import get_ratings_for
+        from rating import ratings_for
     except ImportError:
         return {}
-    return get_ratings_for(film_ids)
+    return ratings_for(film_ids)
 
 
 @catalog_bp.route("/catalog")

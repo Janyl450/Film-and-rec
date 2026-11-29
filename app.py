@@ -205,6 +205,7 @@ def profile():
         user_lists=get_user_lists(user_id),
     )
 
+
 @app.route("/apply-author", methods=["GET", "POST"])
 @login_required
 def apply_author():

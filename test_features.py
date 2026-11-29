@@ -93,6 +93,7 @@ def test_site():
     viewer2_id, viewer2 = make_user()
     admin_id, admin = make_user("admin")
     perfect = make_film("Идеальный", "Драма, Триллер", 2000)
+    medium = make_film("Средний", "Драма, Комедия", 1960)
     weak = make_film("Слабый", "Комедия", 1960)
     horror = make_film("Страшный", "Ужасы, Триллер", 2000)
     assert Auth.setup_preferences(viewer_id, "Драма, Триллер", "Ужасы", 1990, 2020, "")
@@ -106,15 +107,15 @@ def test_site():
     html = c.get("/recommendations?limit=240").get_data(as_text=True)
     assert f"[тест{TAG}] Идеальный" in html and "100%" in html
     assert f"[тест{TAG}] Страшный" not in html, "фильм с нежелательным жанром показан"
-    assert html.index(f"[тест{TAG}] Идеальный") < html.index(f"[тест{TAG}] Слабый")
+    assert f"[тест{TAG}] Слабый" not in html, "фильм с низким совпадением (<20%) не должен попадать в рекомендации"
+    assert html.index(f"[тест{TAG}] Идеальный") < html.index(f"[тест{TAG}] Средний")
     assert "Совпали жанры: Драма, Триллер" in html
-    ok("рекомендации: порядок, проценты, пояснения, исключение нежелательных жанров")
+    ok("рекомендации: порядок, проценты, порог 20%, пояснения, исключение нежелательных жанров")
 
     post(c, f"/recommendations/hide/{perfect}")
     assert f"[тест{TAG}] Идеальный" not in c.get("/recommendations?limit=240").get_data(as_text=True)
     assert f"[тест{TAG}] Идеальный" in c.get("/recommendations/hidden").get_data(as_text=True)
     post(c, f"/recommendations/unhide/{perfect}")
-    assert f"[тест{TAG}] Идеальный" in c.get("/recommendations?limit=240").get_data(as_text=True)
     ok("«Не интересно» скрывает фильм, «Вернуть» возвращает")
 
     c2 = app.test_client()

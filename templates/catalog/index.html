@@ -61,12 +61,12 @@
     {% for f in items %}
     <article class="row-card">
       {{ poster(f) }}
-      <div class="row-main">
-        <div class="row-title">
-          <h3><a href="{{ url_for('reviews.film_page', film_id=f.id) }}">{{ f.title }}</a></h3>
+      <div class="row-body">
+        <div class="row-head">
+          <h2><a href="{{ url_for('reviews.film_page', film_id=f.id) }}">{{ f.title }}</a></h2>
           <div class="match">
-            {% if f.rating_info and f.rating_info.rating %}
-              <b>★ {{ '%.1f'|format(f.rating_info.rating) }}</b><small>рейтинг</small>
+            {% if f.rating_info and f.rating_info.value is not none %}
+              <b>★ {{ '%.1f'|format(f.rating_info.value) }}</b><small>рейтинг ({{ f.rating_info.votes }})</small>
             {% else %}
               <b>—</b><small>нет оценок</small>
             {% endif %}
