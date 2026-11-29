@@ -150,3 +150,34 @@ textarea:focus { border-color: var(--accent); outline: none; }
 .expert-films { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .expert-films a { display: block; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); }
 .expert-films a:hover { border-color: var(--accent); }
+
+/* Единая навигация и акцентные кнопки действий */
+.topbar-left { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.main-links { display: flex; align-items: center; gap: 6px; }
+.main-links a {
+  padding: 7px 13px; border-radius: 9px; color: var(--muted);
+  font-weight: 600; font-size: .95rem; transition: all .15s;
+}
+.main-links a:hover { color: var(--text); background: var(--card); text-decoration: none; }
+.main-links a.active { color: var(--accent); background: rgba(255, 176, 32, .12); }
+
+.subnav { border-top: 1px solid rgba(38, 44, 68, .65); border-bottom: 0; background: rgba(17, 20, 31, .55); }
+.subnav a.nav-cta {
+  border: 1px solid rgba(255, 176, 32, .45); color: var(--accent);
+}
+.subnav a.nav-cta.active, .subnav a.nav-cta:hover {
+  background: var(--accent); color: var(--accent-ink);
+}
+
+/* Второстепенная контурная кнопка с акцентом (для профиля и карточек) */
+.btn-secondary {
+  background: rgba(255, 176, 32, .12); color: var(--accent);
+  border-color: rgba(255, 176, 32, .45);
+}
+.btn-secondary:hover { background: rgba(255, 176, 32, .22); border-color: var(--accent); }
+
+@media (max-width: 720px) {
+  .topbar-in { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; }
+  .topbar-left { width: 100%; justify-content: space-between; }
+  .main-links { overflow-x: auto; }
+}
