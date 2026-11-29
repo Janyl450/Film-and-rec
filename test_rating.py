@@ -144,6 +144,9 @@ def test_pages():
     with db_cursor(commit=True) as cur:
         cur.execute("UPDATE users SET role = 'author' WHERE id = %s RETURNING email;", (author_id,))
         email = cur.fetchone()["email"]
+        # с ФТ-2.6 фильмы доступны только подтверждённым авторам (п. 4.4.1 ТЗ)
+        cur.execute("INSERT INTO author_applications (user_id, portfolio_url, about, status) "
+                    "VALUES (%s, 'https://example.com/blog', 'Тестовый автор', 'approved');", (author_id,))
     mine = make_film("Мой без оценок", author_id)
     rated = make_film("Мой с оценками", author_id)
     for _ in range(3):
