@@ -1,6 +1,68 @@
 {% extends "base.html" %}
 {% block title %}{{ 'Изменить фильм' if film_id else 'Добавить фильм' }} · КиноРекоменд{% endblock %}
 {% block content %}
+<style>
+  .poster-editor {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    margin: 10px 0 16px;
+  }
+  .poster-preview-box {
+    width: 150px;
+    height: 225px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #2b2342, #181a28);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .poster-preview-box img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: transform 0.2s ease, object-position 0.2s ease;
+  }
+  .poster-preview-placeholder {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 12px;
+  }
+  .poster-controls {
+    flex: 1;
+    min-width: 240px;
+  }
+  .poster-fit-select {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg-1, #0f1320);
+    color: var(--text);
+    font: inherit;
+  }
+  .poster-url-details {
+    margin-top: 10px;
+    font-size: 0.92rem;
+  }
+  .poster-url-details summary {
+    cursor: pointer;
+    color: var(--muted);
+  }
+</style>
+
 <section class="card">
   <h1>{{ 'Изменить фильм' if film_id else 'Добавить фильм' }}</h1>
   <p class="muted">Обязательное поле — только название. Чем больше данных вы укажете, тем точнее система подберёт фильм зрителям.</p>
@@ -45,12 +107,52 @@
       <textarea name="description" rows="5" maxlength="5000" style="display:block;width:100%;margin-top:6px;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:1rem;resize:vertical">{{ form.get('description', '') }}</textarea>
     </label>
 
-    <label class="field">Ссылка на трейлер
-      <input type="url" name="trailer_url" value="{{ form.get('trailer_url', '') }}" maxlength="500" placeholder="https://www.youtube.com/...">
-    </label>
+    <div class="field">
+      <span>Постер фильма</span>
+      <div class="poster-editor">
+        <div class="poster-preview-box" id="posterPreviewBox">
+          {% if current_poster_url %}
+            <img id="posterPreviewImg" src="{{ current_poster_url }}" alt="Предпросмотр постера">
+          {% else %}
+            <span class="poster-preview-placeholder" id="posterPreviewPlaceholder">Здесь появится превью обложки</span>
+            <img id="posterPreviewImg" src="" alt="Предпросмотр постера" style="display:none;">
+          {% endif %}
+        </div>
 
-    <label class="field">Ссылка на постер (необязательно)
-      <input type="url" name="poster_url" value="{{ form.get('poster_url', '') }}" maxlength="500" placeholder="https://...">
+        <div class="poster-controls">
+          <label class="field" style="margin-top:0;">Загрузить картинку с компьютера (JPG, PNG, WebP, JFIF)
+            <input type="file" name="poster_file" id="posterFileInput" accept="image/*">
+          </label>
+
+          <div id="posterFitGroup" style="margin-top: 10px; {{ '' if current_poster_url else 'display:none;' }}">
+            <label class="field" style="margin-top:0;">Подгонка и масштаб постера
+              <select name="poster_fit" id="posterFitSelect" class="poster-fit-select">
+                {% set current_fit = form.get('poster_fit', 'cover-center') %}
+                {% for code, label in poster_fit_options %}
+                  <option value="{{ code }}" {{ 'selected' if current_fit == code }}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+
+          {% if current_poster_url %}
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:0.9rem;color:var(--muted);cursor:pointer;">
+              <input type="checkbox" name="remove_poster" value="1" id="removePosterCheck"> Удалить текущий постер
+            </label>
+          {% endif %}
+
+          <details class="poster-url-details" {{ 'open' if form.get('poster_url') }}>
+            <summary>Или вставить ссылку из интернета (нужен интернет)</summary>
+            <label class="field" style="margin-top:8px;">
+              <input type="url" name="poster_url" id="posterUrlInput" value="{{ form.get('poster_url', '') }}" maxlength="500" placeholder="https://...">
+            </label>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <label class="field">Ссылка на трейлер (необязательно)
+      <input type="url" name="trailer_url" value="{{ form.get('trailer_url', '') }}" maxlength="500" placeholder="https://www.youtube.com/...">
     </label>
 
     <label class="field">Видеофайл фильма (MP4, до 500 МБ)
@@ -60,8 +162,67 @@
 
     <div class="hero-actions">
       <button class="btn btn-primary" type="submit">{{ 'Сохранить изменения' if film_id else 'Добавить фильм' }}</button>
-      <a class="btn btn-ghost" href="{{ url_for('films.my_films') }}">Отмена</a>
+      <a class="btn btn-ghost" href="{{ url_for('reviews.film_page', film_id=film_id) if film_id else (url_for('reviews.index') if current_user.role == 'admin' else url_for('films.my_films')) }}">Отмена</a>
     </div>
   </form>
 </section>
+
+<script>
+(function () {
+  var fileInput = document.getElementById('posterFileInput');
+  var urlInput = document.getElementById('posterUrlInput');
+  var previewImg = document.getElementById('posterPreviewImg');
+  var placeholder = document.getElementById('posterPreviewPlaceholder');
+  var fitGroup = document.getElementById('posterFitGroup');
+  var fitSelect = document.getElementById('posterFitSelect');
+  var removeCheck = document.getElementById('removePosterCheck');
+
+  function applyFit() {
+    if (!previewImg || !fitSelect) return;
+    var val = fitSelect.value;
+    previewImg.style.transform = 'none';
+    previewImg.style.background = 'transparent';
+    previewImg.style.objectFit = 'cover';
+    previewImg.style.objectPosition = 'center center';
+    if (val === 'cover-top') {
+      previewImg.style.objectPosition = 'center top';
+    } else if (val === 'cover-zoom') {
+      previewImg.style.transform = 'scale(1.18)';
+    } else if (val === 'contain') {
+      previewImg.style.objectFit = 'contain';
+      previewImg.style.background = 'rgba(0, 0, 0, 0.45)';
+    }
+  }
+
+  function showPreview(src) {
+    if (!src) return;
+    previewImg.src = src;
+    previewImg.style.display = 'block';
+    if (placeholder) placeholder.style.display = 'none';
+    if (fitGroup) fitGroup.style.display = 'block';
+    if (removeCheck) removeCheck.checked = false;
+    applyFit();
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files[0]) {
+        showPreview(URL.createObjectURL(fileInput.files[0]));
+      }
+    });
+  }
+  if (urlInput) {
+    urlInput.addEventListener('input', function () {
+      var val = urlInput.value.trim();
+      if (val.startsWith('http://') || val.startsWith('https://')) {
+        showPreview(val);
+      }
+    });
+  }
+  if (fitSelect) {
+    fitSelect.addEventListener('change', applyFit);
+  }
+  applyFit();
+})();
+</script>
 {% endblock %}
