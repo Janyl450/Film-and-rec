@@ -1,7 +1,12 @@
 {% macro poster(f, cls="") %}
-<div class="poster {{ cls }}" style="--hue: {{ f.hue }}">
+{% set fit = f.get('poster_fit') or 'cover-center' %}
+{% set img_style = 'object-fit: cover; object-position: center top;' if fit == 'cover-top'
+   else ('object-fit: cover; object-position: center center; transform: scale(1.18);' if fit == 'cover-zoom'
+   else ('object-fit: contain; background: rgba(15, 23, 42, 0.75);' if fit == 'contain'
+   else 'object-fit: cover; object-position: center center;')) %}
+<div class="poster {{ cls }}" style="--hue: {{ f.hue }}; overflow: hidden;">
   <span class="poster-letter">{{ f.title[0]|upper }}</span>
-  {% if f.poster_url %}<img src="{{ f.poster_url }}" alt="Постер: {{ f.title }}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}
+  {% if f.poster_url %}<img src="{{ f.poster_url }}" alt="Постер: {{ f.title }}" loading="lazy" referrerpolicy="no-referrer" style="{{ img_style }}" onerror="this.remove()">{% endif %}
 </div>
 {% endmacro %}
 

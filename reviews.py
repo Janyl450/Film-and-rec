@@ -4,6 +4,7 @@ from flask import (Blueprint, flash, redirect, render_template, request, session
 from dbutil import db_cursor
 from helpers import decorate_film, forbidden, login_required, video_url_for
 from moderation import precheck_review
+from watchlist import get_film_list_status
 
 reviews_bp = Blueprint("reviews", __name__)
 
@@ -15,7 +16,7 @@ STATUS_TITLES = {"approved": "Опубликован", "pending": "На пров
 
 def _load_film(cur, film_id):
     cur.execute("SELECT id, title, genres, year, country, director, actors, duration, "
-                "description, poster_url FROM films WHERE id = %s;", (film_id,))
+                "description, poster_url, poster_fit, author_id FROM films WHERE id = %s;", (film_id,))
     film = cur.fetchone()
     return decorate_film(film) if film else None
 
@@ -25,7 +26,7 @@ def _load_film(cur, film_id):
 def index():
     q = request.args.get("q", "").strip()[:100]
     with db_cursor() as cur:
-        sql = ("SELECT f.id, f.title, f.genres, f.year, f.country, f.duration, f.poster_url, "
+        sql = ("SELECT f.id, f.title, f.genres, f.year, f.country, f.duration, f.poster_url, f.poster_fit, "
                "(SELECT COUNT(*) FROM reviews r WHERE r.film_id = f.id AND r.status = 'approved') AS reviews_count, "
                "(SELECT overall_score FROM reviews r WHERE r.film_id = f.id AND r.user_id = %s) AS my_score "
                "FROM films f ")
@@ -63,10 +64,11 @@ def _render_film_page(film_id, form=None, status=200):
     for r in others:
         r["author_name"] = r["name"] or r["email"].split("@")[0]
     values = form if form is not None else (mine or {})
+    list_status = get_film_list_status(user["id"], film_id)
     return render_template("reviews/film.html", film=film, agg=agg, mine=mine, others=others,
                            values=values, experts=experts, criteria=CRITERIA, min_text=MIN_TEXT,
                            max_text=MAX_TEXT, status_titles=STATUS_TITLES,
-                           video_url=video_url_for(film_id)), status
+                           video_url=video_url_for(film_id), list_status=list_status), status
 
 
 @reviews_bp.route("/reviews/<int:film_id>", methods=["GET", "POST"])
@@ -99,13 +101,12 @@ def film_page(film_id):
 
     overall = round(sum(scores.values()) / len(scores), 1)
     review = dict(scores, text=text, film_id=film_id, user_id=session["user"]["id"])
-    status = precheck_review(review)  # п. 4.5.2: отзыв уходит на предварительную проверку
+    status = precheck_review(review)
 
     with db_cursor(commit=True) as cur:
         if _load_film(cur, film_id) is None:
             flash("Такого фильма нет. Выберите фильм из списка.", "error")
             return redirect(url_for("reviews.index"))
-        # Один отзыв на пару «пользователь + фильм»: повторная отправка не создаёт дубликат (п. 5.3.2)
         cur.execute(
             "INSERT INTO reviews (film_id, user_id, plot_score, acting_score, visual_score, "
             "overall_score, text, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "

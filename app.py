@@ -14,6 +14,7 @@ from models import AuthAndPreferencesModule as Auth, init_user_storage
 from films import films_bp
 from catalog import catalog_bp
 from author_applications import author_app_bp
+from watchlist import watchlist_bp, get_user_lists
 
 load_dotenv()
 
@@ -22,6 +23,7 @@ app.secret_key = os.getenv("SECRET_KEY", "dev-secret-change-me")
 app.register_blueprint(films_bp)
 app.register_blueprint(catalog_bp)
 app.register_blueprint(author_app_bp)
+app.register_blueprint(watchlist_bp)
 
 GENRES = [
     "Драма", "Комедия", "Триллер", "Боевик", "Фантастика", "Фэнтези",
@@ -200,7 +202,10 @@ def profile():
         "profile.html", p=data, genres=GENRES, age_limits=AGE_LIMITS,
         favorite=split_genres(data["favorite_genres"]),
         disliked=split_genres(data["disliked_genres"]),
+        user_lists=get_user_lists(user_id),
     )
+
+
 
 
 # Подбор фильмов, отзывы и админка (ФТ-1.2, ФТ-1.3, ФТ-1.6)

@@ -11,6 +11,38 @@
     {{ genre_tags(film) }}
     {% if film.actors %}<p class="muted small">В ролях: {{ film.actors }}</p>{% endif %}
     {% if film.description and not film.description.startswith('[демо]') %}<p>{{ film.description }}</p>{% endif %}
+
+    {% set is_incomplete = not film.get('poster_url') or not film.get('description') or not film.genre_list %}
+    {% if current_user.role == 'admin' or (current_user.role == 'author' and (film.get('author_id') == current_user.id or not film.get('author_id') or is_incomplete)) %}
+      <div class="row-actions" style="margin-top: 12px; align-items: center;">
+        <a class="btn btn-primary btn-sm" href="{{ url_for('films.edit_film', film_id=film.id) }}">
+          {{ 'Дополнить карточку' if is_incomplete and current_user.role == 'author' else 'Редактировать карточку' }}
+        </a>
+        {% if is_incomplete %}
+          <span class="muted small">В карточке не хватает постера, описания или жанров</span>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if current_user.role != 'admin' %}
+  <div class="row-actions" style="margin-top: 14px;">
+    <form method="post" action="{{ url_for('watchlist.toggle', film_id=film.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <input type="hidden" name="list_type" value="want">
+      <button class="btn {{ 'btn-primary' if list_status == 'want' else 'btn-ghost' }} btn-sm" type="submit">
+        {{ '✓ В списке «Буду смотреть»' if list_status == 'want' else '+ Буду смотреть' }}
+      </button>
+    </form>
+    <form method="post" action="{{ url_for('watchlist.toggle', film_id=film.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <input type="hidden" name="list_type" value="watched">
+      <button class="btn {{ 'btn-primary' if list_status == 'watched' else 'btn-ghost' }} btn-sm" type="submit">
+        {{ '✓ Просмотрено' if list_status == 'watched' else 'Отметить просмотренным' }}
+      </button>
+    </form>
+  </div>
+  {% endif %}
+
   </div>
 </section>
 
