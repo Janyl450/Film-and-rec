@@ -8,7 +8,6 @@
     <p class="muted">{{ p.email }} · <span class="tag tag-role">{{ ROLE_TITLES.get(p.role, p.role) }}</span></p>
   </div>
 </div>
-
 {# Блок для подачи заявки в авторы (если пользователь — зритель) #}
 {% if p.role == 'viewer' %}
 <section class="card" style="margin-bottom: 24px; background: rgba(var(--primary-rgb, 99, 102, 241), 0.03); border: 1px dashed var(--border-color, #cbd5e1);">
@@ -21,7 +20,6 @@
   </div>
 </section>
 {% endif %}
-
 <div class="grid">
   <section class="card" id="info">
     <h2>Личные данные</h2>
@@ -37,7 +35,6 @@
       <button class="btn btn-primary" type="submit">Сохранить</button>
     </form>
   </section>
-
   <section class="card" id="password">
     <h2>Смена пароля</h2>
     <form method="post">
@@ -56,14 +53,12 @@
     </form>
   </section>
 </div>
-
 <section class="card" id="prefs">
   <h2>Кинопредпочтения</h2>
   <p class="muted">По ним система будет подбирать фильмы и считать процент совпадения.</p>
   <form method="post">
     <input type="hidden" name="_csrf" value="{{ csrf_token }}">
     <input type="hidden" name="action" value="prefs">
-
     <fieldset class="chips-group">
       <legend>Любимые жанры</legend>
       <div class="chips chips-like">
@@ -72,7 +67,6 @@
         {% endfor %}
       </div>
     </fieldset>
-
     <fieldset class="chips-group">
       <legend>Нежелательные жанры</legend>
       <div class="chips chips-dislike">
@@ -81,7 +75,6 @@
         {% endfor %}
       </div>
     </fieldset>
-
     <div class="row">
       <label class="field">Годы выпуска: от
         <input type="number" name="year_from" min="1888" max="2100" value="{{ p.year_from or '' }}" placeholder="1990">
@@ -100,4 +93,59 @@
     <button class="btn btn-primary" type="submit">Сохранить предпочтения</button>
   </form>
 </section>
+{% if p.role != 'admin' %}
+<div class="grid" id="lists" style="margin-top: 24px;">
+  <section class="card">
+    <h2>Буду смотреть ({{ user_lists.want|length }})</h2>
+    {% if user_lists.want %}
+      {% for f in user_lists.want %}
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border-color, #e2e8f0);">
+          <div>
+            <a href="{{ url_for('reviews.film_page', film_id=f.id) }}"><b>{{ f.title }}</b></a>
+            <p class="muted small" style="margin: 2px 0 0;">{{ f.meta }}</p>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <form method="post" action="{{ url_for('watchlist.toggle', film_id=f.id) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+              <input type="hidden" name="list_type" value="watched">
+              <input type="hidden" name="next" value="{{ url_for('profile') }}#lists">
+              <button class="btn btn-primary btn-sm" type="submit" title="Перенести в просмотренные">Просмотрел</button>
+            </form>
+            <form method="post" action="{{ url_for('watchlist.toggle', film_id=f.id) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+              <input type="hidden" name="list_type" value="want">
+              <input type="hidden" name="next" value="{{ url_for('profile') }}#lists">
+              <button class="btn btn-ghost btn-sm" type="submit" title="Убрать">✕</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">Список пуст. Добавляйте фильмы со страницы фильма кнопкой «+ Буду смотреть».</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>История просмотров ({{ user_lists.watched|length }})</h2>
+    {% if user_lists.watched %}
+      {% for f in user_lists.watched %}
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border-color, #e2e8f0);">
+          <div>
+            <a href="{{ url_for('reviews.film_page', film_id=f.id) }}"><b>{{ f.title }}</b></a>
+            <p class="muted small" style="margin: 2px 0 0;">{{ f.meta }}</p>
+          </div>
+          <form method="post" action="{{ url_for('watchlist.toggle', film_id=f.id) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+            <input type="hidden" name="list_type" value="watched">
+            <input type="hidden" name="next" value="{{ url_for('profile') }}#lists">
+            <button class="btn btn-ghost btn-sm" type="submit" title="Убрать из истории">✕</button>
+          </form>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">Вы ещё не отмечали просмотренные фильмы.</p>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
 {% endblock %}

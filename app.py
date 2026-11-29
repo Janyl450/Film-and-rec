@@ -14,6 +14,7 @@ from models import AuthAndPreferencesModule as Auth, init_user_storage
 from films import films_bp
 from catalog import catalog_bp
 from author_applications import author_app_bp
+from watchlist import watchlist_bp, get_user_lists
 
 load_dotenv()
 
@@ -22,6 +23,7 @@ app.secret_key = os.getenv("SECRET_KEY", "dev-secret-change-me")
 app.register_blueprint(films_bp)
 app.register_blueprint(catalog_bp)
 app.register_blueprint(author_app_bp)
+app.register_blueprint(watchlist_bp)
 
 GENRES = [
     "Драма", "Комедия", "Триллер", "Боевик", "Фантастика", "Фэнтези",
@@ -200,6 +202,7 @@ def profile():
         "profile.html", p=data, genres=GENRES, age_limits=AGE_LIMITS,
         favorite=split_genres(data["favorite_genres"]),
         disliked=split_genres(data["disliked_genres"]),
+        user_lists=get_user_lists(user_id),
     )
 
 @app.route("/apply-author", methods=["GET", "POST"])
@@ -212,6 +215,7 @@ def apply_author():
         cur.execute("SELECT status, comment FROM author_applications WHERE user_id = %s ORDER BY id DESC LIMIT 1;", (user_id,))
         existing_app = cur.fetchone()
         
+
         # Если пользователь уже автор, ему подавать заявку не нужно
         if session["user"].get("role") == "author" or session["user"].get("role") == "admin":
             flash("У вас уже есть расширенные права.", "info")
@@ -220,7 +224,7 @@ def apply_author():
     if request.method == "POST":
         portfolio_url = request.form.get("portfolio_url", "").strip()
         about = request.form.get("about", "").strip()
-        
+
         if len(about) < 10:
             flash("Расскажите немного о себе (не менее 10 символов).", "error")
         else:
@@ -229,13 +233,14 @@ def apply_author():
                 cur.execute(
                     "INSERT INTO author_applications (user_id, portfolio_url, about, status) "
                     "VALUES (%s, %s, %s, 'pending') "
-                    "ON CONFLICT DO NOTHING;", # Либо сохраняем новую
+                    "ON CONFLICT DO NOTHING;",  # Либо сохраняем новую
                     (user_id, portfolio_url or None, about)
                 )
             flash("Ваша заявка успешно отправлена администратору!", "success")
             return redirect(url_for("profile"))
 
     return render_template("apply_author.html", existing_app=existing_app)
+
 
 # Подбор фильмов, отзывы и админка (ФТ-1.2, ФТ-1.3, ФТ-1.6)
 from features import register_features
