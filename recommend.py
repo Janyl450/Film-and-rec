@@ -1,14 +1,11 @@
 """ФТ-1.2. Персональный подбор фильмов (п. 4.3.3 ТЗ)."""
 import time
-
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
-
 from dbutil import db_cursor
 from helpers import decorate_film, login_required
 from matching import prefs_from_user, rank_films, has_disliked
 
 rec_bp = Blueprint("recommendations", __name__)
-
 PAGE = 24
 MIN_MATCH = 20
 
@@ -21,20 +18,18 @@ def index():
         limit = max(PAGE, min(int(request.args.get("limit", PAGE)), 240))
     except ValueError:
         limit = PAGE
-
     started = time.perf_counter()
     with db_cursor() as cur:
         cur.execute("SELECT favorite_genres, disliked_genres, year_from, year_to "
                     "FROM users WHERE id = %s;", (user_id,))
         prefs = prefs_from_user(cur.fetchone())
         cur.execute(
-            "SELECT id, title, genres, year, country, duration, poster_url FROM films "
+            "SELECT id, title, genres, year, country, duration, poster_url, description FROM films "
             "WHERE id NOT IN (SELECT film_id FROM hidden_films WHERE user_id = %s);",
             (user_id,))
         films = cur.fetchall()
         cur.execute("SELECT COUNT(*) AS n FROM hidden_films WHERE user_id = %s;", (user_id,))
         hidden_count = cur.fetchone()["n"]
-
     if prefs.has_criteria:
         mode = "personal"
         ranked = [f for f in rank_films(prefs, films) if f["match"]["percent"] >= MIN_MATCH]
@@ -43,9 +38,14 @@ def index():
         mode = "fallback"
         ranked = [dict(f, match=None) for f in films if not has_disliked(prefs, f)]
         ranked.sort(key=lambda f: (-(f.get("year") or 0), -f["id"]))
-
     total = len(ranked)
     items = [decorate_film(f) for f in ranked[:limit]]
+    for item in items:
+        desc = (item.get("description") or "").strip()
+        if desc.startswith("[демо]"):
+            desc = ""
+        item["short_plot"] = (desc[:220].rstrip() + "…") if len(desc) > 220 else desc
+
     elapsed_ms = round((time.perf_counter() - started) * 1000)
     return render_template("recommendations.html", items=items, mode=mode, prefs=prefs,
                            total=total, limit=limit, page=PAGE, hidden_count=hidden_count,

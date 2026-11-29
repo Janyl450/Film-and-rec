@@ -16,7 +16,7 @@ STATUS_TITLES = {"approved": "Опубликован", "pending": "На пров
 
 def _load_film(cur, film_id):
     cur.execute("SELECT id, title, genres, year, country, director, actors, duration, "
-                "description, poster_url FROM films WHERE id = %s;", (film_id,))
+                "description, poster_url, poster_fit, author_id FROM films WHERE id = %s;", (film_id,))
     film = cur.fetchone()
     return decorate_film(film) if film else None
 
@@ -26,7 +26,7 @@ def _load_film(cur, film_id):
 def index():
     q = request.args.get("q", "").strip()[:100]
     with db_cursor() as cur:
-        sql = ("SELECT f.id, f.title, f.genres, f.year, f.country, f.duration, f.poster_url, "
+        sql = ("SELECT f.id, f.title, f.genres, f.year, f.country, f.duration, f.poster_url, f.poster_fit, "
                "(SELECT COUNT(*) FROM reviews r WHERE r.film_id = f.id AND r.status = 'approved') AS reviews_count, "
                "(SELECT overall_score FROM reviews r WHERE r.film_id = f.id AND r.user_id = %s) AS my_score "
                "FROM films f ")
@@ -101,13 +101,12 @@ def film_page(film_id):
 
     overall = round(sum(scores.values()) / len(scores), 1)
     review = dict(scores, text=text, film_id=film_id, user_id=session["user"]["id"])
-    status = precheck_review(review)  # п. 4.5.2: отзыв уходит на предварительную проверку
+    status = precheck_review(review)
 
     with db_cursor(commit=True) as cur:
         if _load_film(cur, film_id) is None:
             flash("Такого фильма нет. Выберите фильм из списка.", "error")
             return redirect(url_for("reviews.index"))
-        # Один отзыв на пару «пользователь + фильм»: повторная отправка не создаёт дубликат (п. 5.3.2)
         cur.execute(
             "INSERT INTO reviews (film_id, user_id, plot_score, acting_score, visual_score, "
             "overall_score, text, status) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
