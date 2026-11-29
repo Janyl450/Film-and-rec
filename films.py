@@ -309,8 +309,8 @@ def author_required(view):
             return redirect(url_for("login"))
         if user.get("role") != "author":
             flash("Добавлять и изменять фильмы могут только авторы. "
-                  "Зарегистрируйтесь с ролью «Автор».", "error")
-            return redirect(url_for("login"))
+                  "Подайте заявку на статус автора.", "error")
+            return redirect(url_for("author_application.apply"))
         if not is_confirmed_author(user["id"]):
             flash("Добавлять фильмы можно после подтверждения профиля администратором. "
                   "Отправьте заявку на странице «Статус автора».", "error")
