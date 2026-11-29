@@ -4,9 +4,12 @@
 к администратору (раздел «Рецензии авторов» в админке), и только после одобрения её видят
 все на странице фильма. Отклонённую рецензию автор может исправить и отправить ещё раз.
 """
+from functools import wraps
+
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 from admin import log_action
+from author_applications import is_confirmed_author
 from dbutil import db_cursor
 from helpers import admin_required, decorate_film, forbidden, login_required
 
@@ -20,12 +23,11 @@ ADMIN_FILTERS = {"pending": "Ожидают проверки", "approved": "Од
 
 
 def author_required(view):
-    from functools import wraps
-
     @wraps(view)
     @login_required
     def wrapper(*args, **kwargs):
-        if session["user"].get("role") != "author":
+        user = session["user"]
+        if user.get("role") != "author" or not is_confirmed_author(user["id"]):
             return forbidden("Рецензии могут писать только подтверждённые авторы. "
                              "Подайте заявку на статус автора в профиле.")
         return view(*args, **kwargs)

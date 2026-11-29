@@ -4,6 +4,7 @@ from flask import (Blueprint, flash, redirect, render_template, request, session
 from dbutil import db_cursor
 from helpers import decorate_film, forbidden, login_required, video_url_for
 from moderation import precheck_review
+from watchlist import get_film_list_status
 
 reviews_bp = Blueprint("reviews", __name__)
 
@@ -63,10 +64,11 @@ def _render_film_page(film_id, form=None, status=200):
     for r in others:
         r["author_name"] = r["name"] or r["email"].split("@")[0]
     values = form if form is not None else (mine or {})
+    list_status = get_film_list_status(user["id"], film_id)
     return render_template("reviews/film.html", film=film, agg=agg, mine=mine, others=others,
                            values=values, experts=experts, criteria=CRITERIA, min_text=MIN_TEXT,
                            max_text=MAX_TEXT, status_titles=STATUS_TITLES,
-                           video_url=video_url_for(film_id)), status
+                           video_url=video_url_for(film_id), list_status=list_status), status
 
 
 @reviews_bp.route("/reviews/<int:film_id>", methods=["GET", "POST"])

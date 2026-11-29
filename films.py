@@ -396,6 +396,7 @@ def author_required(view):
             flash("Войдите в аккаунт, чтобы открыть эту страницу.", "error")
             return redirect(url_for("login"))
         if user.get("role") != "author":
+
             flash("Этот раздел доступен только авторам.", "error")
             return redirect(url_for("reviews.index"))
         if not is_confirmed_author(user["id"]):
@@ -420,6 +421,11 @@ def author_or_admin_required(view):
         if role != "author":
             flash("Добавлять и изменять фильмы могут только авторы и администраторы.", "error")
             return redirect(url_for("login"))
+
+            flash("Добавлять и изменять фильмы могут только авторы. "
+                  "Подайте заявку на статус автора.", "error")
+            return redirect(url_for("author_application.apply"))
+
         if not is_confirmed_author(user["id"]):
             flash("Добавлять фильмы можно после подтверждения профиля администратором. "
                   "Отправьте заявку на странице «Статус автора».", "error")

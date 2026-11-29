@@ -7,6 +7,7 @@ from matching import prefs_from_user, rank_films, has_disliked
 
 rec_bp = Blueprint("recommendations", __name__)
 PAGE = 24
+MIN_MATCH = 20
 
 
 @rec_bp.route("/recommendations")
@@ -31,7 +32,7 @@ def index():
         hidden_count = cur.fetchone()["n"]
     if prefs.has_criteria:
         mode = "personal"
-        ranked = rank_films(prefs, films)
+        ranked = [f for f in rank_films(prefs, films) if f["match"]["percent"] >= MIN_MATCH]
     else:
         # Предпочтения не заданы: показываем новинки каталога (без нежелательных жанров)
         mode = "fallback"
@@ -48,7 +49,7 @@ def index():
     elapsed_ms = round((time.perf_counter() - started) * 1000)
     return render_template("recommendations.html", items=items, mode=mode, prefs=prefs,
                            total=total, limit=limit, page=PAGE, hidden_count=hidden_count,
-                           elapsed_ms=elapsed_ms, films_total=len(films))
+                           elapsed_ms=elapsed_ms, films_total=len(films), min_match=MIN_MATCH)
 
 
 @rec_bp.route("/recommendations/hide/<int:film_id>", methods=["POST"])
