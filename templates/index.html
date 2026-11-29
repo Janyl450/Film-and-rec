@@ -5,11 +5,11 @@
   <h1>Фильмы, которые подходят <em>именно вам</em></h1>
   <p class="lead">Укажите любимые жанры и годы выпуска — система подберёт кино по вашим вкусам и покажет честный рейтинг без накруток.</p>
   <div class="hero-actions">
+    <a class="btn btn-primary btn-lg" href="{{ url_for('catalog.index') }}">Открыть каталог</a>
     {% if current_user %}
-      <a class="btn btn-primary btn-lg" href="{{ url_for('profile') }}">Мой профиль</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('recommendations.index') }}">Мои рекомендации</a>
     {% else %}
-      <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">Создать аккаунт</a>
-      <a class="btn btn-ghost btn-lg" href="{{ url_for('login') }}">У меня уже есть аккаунт</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('register') }}">Создать аккаунт</a>
     {% endif %}
   </div>
 </section>
@@ -23,12 +23,12 @@
   <article class="feature">
     <h3>Персональный подбор</h3>
     <p>Процент совпадения фильма с вашими вкусами и пояснение, почему он подходит.</p>
-    <span class="tag">В разработке</span>
+    <span class="tag tag-ok">Готово</span>
   </article>
   <article class="feature">
     <h3>Честный рейтинг</h3>
-    <p>Взвешенный рейтинг и проверка отзывов на накрутки.</p>
-    <span class="tag">В разработке</span>
+    <p>Взвешенный рейтинг по формуле IMDb и проверка отзывов на накрутки.</p>
+    <span class="tag tag-ok">Готово</span>
   </article>
 </section>
 {% endblock %}
