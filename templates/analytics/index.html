@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Аналитика · КиноРекоменд{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Аналитика по моим фильмам</h1>
+  <p class="muted">Просмотры, закладки и распределение оценок. Свои просмотры не учитываются.</p>
+  {% if films %}<a class="btn btn-primary" href="{{ url_for('analytics.export_csv') }}">Скачать отчёт (CSV)</a>{% endif %}
+</div>
+{% if films %}
+<section class="stat-row">
+  <div class="card stat"><b>{{ totals.films }}</b><span class="muted">фильмов</span></div>
+  <div class="card stat"><b>{{ totals.views }}</b><span class="muted">просмотров</span></div>
+  <div class="card stat"><b>{{ totals.bookmarks }}</b><span class="muted">в «Буду смотреть»</span></div>
+  <div class="card stat"><b>{{ totals.reviews }}</b><span class="muted">отзывов</span></div>
+</section>
+{% for f in films %}
+<section class="card">
+  <h2><a href="{{ url_for('reviews.film_page', film_id=f.id) }}">{{ f.title }}</a>{% if f.year %} <span class="muted">({{ f.year }})</span>{% endif %}</h2>
+  <p class="muted">
+    Просмотров: <b>{{ f.views }}</b> (зрителей: {{ f.viewers }}) ·
+    «Буду смотреть»: <b>{{ f.bookmarks }}</b> · просмотрено: <b>{{ f.watched }}</b> ·
+    отзывов: <b>{{ f.reviews }}</b> ·
+    рейтинг: <b>{% if f.rating.value is not none %}{{ '%.1f'|format(f.rating.value) }}{% else %}—{% endif %}</b>
+  </p>
+  {% if f.reviews %}
+  <div class="dist">
+    {% for n in range(10) %}
+    <div class="dist-col" title="Оценка {{ n + 1 }}: {{ f.dist[n] }}">
+      <span class="dist-count">{{ f.dist[n] or '' }}</span>
+      <div class="dist-bar" style="height: {{ (f.dist[n] / f.dist_max * 70)|round|int }}px"></div>
+      <span class="dist-label">{{ n + 1 }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="muted small">Одобренных отзывов пока нет.</p>{% endif %}
+</section>
+{% endfor %}
+{% else %}
+<section class="card"><h2>Пока нет данных</h2>
+  <p class="muted">Добавьте фильм в разделе «Мои фильмы», и здесь появится статистика.</p></section>
+{% endif %}
+{% endblock %}

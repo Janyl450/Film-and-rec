@@ -6,6 +6,7 @@
   <title>{% block title %}КиноРекоменд{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='features.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='extras.css') }}">
 </head>
 <body>
   <header class="topbar">
@@ -14,6 +15,7 @@
         <a class="logo" href="{{ url_for('index') }}"><span class="logo-mark">▶</span> КиноРекоменд</a>
         <nav class="main-links" aria-label="Основная навигация">
           <a href="{{ url_for('catalog.index') }}" class="{{ 'active' if request.blueprint == 'catalog' }}">Каталог</a>
+          <a href="{{ url_for('film_collections.index') }}" class="{{ 'active' if request.blueprint == 'film_collections' }}">Подборки</a>
           {% if current_user %}
             <a href="{{ url_for('recommendations.index') }}" class="{{ 'active' if request.blueprint == 'recommendations' }}">Рекомендации</a>
             <a href="{{ url_for('reviews.index') }}" class="{{ 'active' if request.blueprint == 'reviews' }}">Отзывы</a>
@@ -45,6 +47,7 @@
         {% if current_user.role == 'author' %}
           <a href="{{ url_for('films.my_films') }}" class="{{ 'active' if request.endpoint == 'films.my_films' }}">Мои фильмы</a>
           <a href="{{ url_for('films.add_film') }}" class="nav-cta {{ 'active' if request.endpoint == 'films.add_film' }}">+ Добавить фильм</a>
+          <a href="{{ url_for('analytics.index') }}" class="{{ 'active' if request.blueprint == 'analytics' }}">Аналитика</a>
           <a href="{{ url_for('expert.mine') }}" class="{{ 'active' if request.blueprint == 'expert' }}">Мои рецензии</a>
         {% endif %}
         {% if current_user.role in ('viewer', 'author') %}
