@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Подборки · КиноРекоменд{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Подборки</h1>
+  <p class="muted">Тематические списки фильмов от авторов.</p>
+  {% if can_create %}<a class="btn btn-primary" href="{{ url_for('film_collections.create') }}">+ Создать подборку</a>{% endif %}
+</div>
+{% if items %}
+<div class="grid">
+  {% for c in items %}
+  <article class="card">
+    <h2><a href="{{ url_for('film_collections.view', collection_id=c.id) }}">{{ c.title }}</a></h2>
+    <p class="muted small">Автор: {{ c.author_name }} · фильмов: {{ c.films_count }} · {{ c.created_at|dt }}</p>
+    {% if c.description %}<p class="muted">{{ c.description|truncate(160) }}</p>{% endif %}
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('film_collections.view', collection_id=c.id) }}">Открыть</a>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="card"><h2>Подборок пока нет</h2>
+  <p class="muted">Подтверждённые авторы скоро добавят первые.</p></section>
+{% endif %}
+{% endblock %}

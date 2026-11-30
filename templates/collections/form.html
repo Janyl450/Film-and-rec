@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Изменить подборку' if editing else 'Новая подборка' }} · КиноРекоменд{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('film_collections.index') }}">← Все подборки</a></p>
+<h1>{{ 'Изменить подборку' if editing else 'Новая подборка' }}</h1>
+<form method="post" class="card" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <label class="field">Название
+    <input type="text" name="title" value="{{ values.title }}" maxlength="150" required placeholder="Например: Фильмы Кристофера Нолана">
+  </label>
+  <label class="field">Описание (необязательно)
+    <textarea name="description" rows="3" maxlength="1000">{{ values.description }}</textarea>
+  </label>
+  <fieldset class="chips-group">
+    <legend>Фильмы (до 30)</legend>
+    <input type="search" id="film-filter" placeholder="Найти фильм в списке…" class="field-input">
+    <div class="pick-list" id="pick-list">
+      {% for f in films %}
+      <label class="pick-row"><input type="checkbox" name="film" value="{{ f.id }}" {{ 'checked' if f.id in values.film_ids }}>
+        <span>{{ f.title }}{% if f.year %} ({{ f.year }}){% endif %}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="row-actions">
+    <button class="btn btn-primary" type="submit">{{ 'Сохранить' if editing else 'Опубликовать подборку' }}</button>
+  </div>
+</form>
+<script>
+(function () {
+  var input = document.getElementById('film-filter');
+  var rows = document.querySelectorAll('#pick-list .pick-row');
+  input.addEventListener('input', function () {
+    var q = input.value.trim().toLowerCase();
+    rows.forEach(function (r) { r.style.display = r.textContent.toLowerCase().indexOf(q) === -1 ? 'none' : ''; });
+  });
+})();
+</script>
+{% endblock %}

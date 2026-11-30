@@ -1,0 +1,18 @@
+{% from "_film_macros.html" import poster %}
+{% set similar = get_similar_films(film.id) %}
+{% if similar %}
+<section class="card">
+  <h2>Похожие фильмы</h2>
+  <p class="muted small">Общие жанры или тот же режиссёр.</p>
+  <div class="similar-grid">
+    {% for s in similar %}
+    <a class="similar-card" href="{{ url_for('reviews.film_page', film_id=s.id) }}">
+      {{ poster(s) }}
+      <span class="similar-title">{{ s.title }}</span>
+      <span class="muted small">{{ s.meta }}</span>
+      {% if s.rating_info.value is not none %}<span class="score-badge">★ {{ '%.1f'|format(s.rating_info.value) }}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

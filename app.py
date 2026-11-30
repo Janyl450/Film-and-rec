@@ -212,6 +212,10 @@ def profile():
 from features import register_features
 register_features(app)
 
+# ФТ-2.4 и ФТ-2.5: похожие фильмы, подборки, аналитика автора
+from extras import register_extras
+register_extras(app)
+
 
 if __name__ == "__main__":
     if init_user_storage():

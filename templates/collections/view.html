@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_film_macros.html" import poster, genre_tags %}
+{% block title %}{{ c.title }} · подборка · КиноРекоменд{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('film_collections.index') }}">← Все подборки</a></p>
+<div class="page-head">
+  <h1>{{ c.title }}</h1>
+  <p class="muted small">Автор: {{ c.author_name }} · {{ c.created_at|dt }}</p>
+  {% if c.description %}<p>{{ c.description }}</p>{% endif %}
+  <div class="row-actions">
+    {% if can_edit %}<a class="btn btn-ghost btn-sm" href="{{ url_for('film_collections.edit', collection_id=c.id) }}">Изменить</a>{% endif %}
+    {% if can_delete %}
+    <form method="post" action="{{ url_for('film_collections.delete', collection_id=c.id) }}" onsubmit="return confirm('Удалить подборку?')">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <button class="btn btn-ghost btn-sm btn-danger" type="submit">Удалить</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% if films %}
+<div class="list">
+  {% for f in films %}
+  <article class="row-card">
+    {{ poster(f) }}
+    <div class="row-body">
+      <div class="row-head">
+        <h2>{% if current_user %}<a href="{{ url_for('reviews.film_page', film_id=f.id) }}">{{ f.title }}</a>{% else %}{{ f.title }}{% endif %}</h2>
+        <div class="match">
+          {% if f.rating_info.value is not none %}<b>★ {{ '%.1f'|format(f.rating_info.value) }}</b><small>рейтинг ({{ f.rating_info.votes }})</small>
+          {% else %}<b>—</b><small>нет оценок</small>{% endif %}
+        </div>
+      </div>
+      {% if f.meta %}<p class="muted meta">{{ f.meta }}</p>{% endif %}
+      {{ genre_tags(f) }}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="card"><p class="muted">В подборке нет фильмов.</p></section>
+{% endif %}
+{% endblock %}
