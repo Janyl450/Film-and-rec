@@ -33,8 +33,10 @@ def admin_required(view):
 
 
 def safe_url(value):
-    """Ссылку показываем как ссылку, только если она начинается с http(s)://"""
+    """Разрешаем внешние ссылки http(s):// и локальные постеры из /static/posters/."""
     value = (value or "").strip()
+    if value.startswith("/static/posters/"):
+        return value
     return value if value.lower().startswith(("http://", "https://")) else None
 
 
